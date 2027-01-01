@@ -1,0 +1,639 @@
+\documentclass[a4paper, 12pt]{report}
+
+\usepackage{natbib}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{atbegshi}  % helps suppress the first empty page
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{dirtree}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{wasysym}
+\usepackage{url}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+\usepackage{fancyvrb}
+
+\usepackage{array}
+
+
+% Add these packages to the document preamble:
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usepackage[absolute,overlay]{textpos}
+
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+
+\usepackage{pdfrender}
+
+\definecolor{coverblue}{RGB}{33,95,154}
+
+
+%% \newcommand{\cmd}[1]{\texttt{#1}}
+\newcommand{\cmd}[1]{\textbf{\texttt{#1}}}
+\newcommand{\folder}[1]{\texttt{#1}}
+
+
+%% \newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\textit{\texttt{#1}}}  % italic monospace
+
+\AtBeginShipoutNext{\AtBeginShipoutDiscard}  % discard the first empty page
+
+\renewcommand{\bibname}{References}
+
+
+
+\begin{document}
+	
+	% --- Cover page ---
+	\newgeometry{margin=0pt}
+
+	\begin{titlepage}
+		 
+		\newgeometry{margin=0pt} 
+		\thispagestyle{empty} 
+		% Background image 
+		\noindent 
+		\includegraphics[ width=\paperwidth, height=\paperheight ]{./figures/frontpage} 
+		
+		% Overlay text 
+		\begin{textblock*}{8cm}(12cm,25cm)
+  		{\sffamily\bfseries
+    		\color{coverblue}%
+    		\fontsize{16}{26}\selectfont
+    		Bernt Viggo Matheussen\par\vspace{0.0cm}
+    		\fontsize{14}{22}\selectfont
+    		Jan 1, 2027\par}
+		\end{textblock*} 
+
+		% Overlay text 
+		\begin{textblock*}{12cm}(2cm,25cm)
+
+  		{\sffamily\bfseries
+    		\color[RGB]{33,95,154}%
+    		\fontsize{16}{26}\selectfont
+			\noindent User manual and \par
+			\noindent technical documentation \par
+			\noindent Version 1.0\par
+		}
+
+	\end{textblock*} 
+	\clearpage 
+	\end{titlepage}	
+		
+	
+	\restoregeometry
+
+	% --- roman numerals i, ii, iii ---
+	\pagenumbering{roman}
+
+	\input{license}
+	\input{preface}
+	\tableofcontents
+	
+	\listoftables
+	\listoffigures
+	
+	\clearpage
+	\pagenumbering{arabic}
+	\setcounter{page}{1}
+
+
+	\chapter{Getting started}
+	\label{chap:starting}
+	This chapter helps you to get started. Make sure you have downloaded or 
+	cloned the github repository (\texttt{https://github.com/berntmath/drm}). 
+	
+	\section{System Requirements} 
+	The DRM model is written in C++. It has been developed and tested using \cmd{g++ 13.3} and \cmd{GNU Make 4.3}, running on a Ubuntu operating system (24.04.3 LTS).
+	The DRM model uses only standard C++ libraries and has no other dependencies. It should compile and run on most computers having a C++ compiler.
+	The hardware requirements for the DRM model depend on how you intend to use the model. The test datasets that are part of the code has relatively low memory and CPU requirements and should run on almost any computer. 
+	\newpage 
+
+	\section{Installation instructions} 
+	Download files from GitHub and unpack in a project directory. You should have a directory
+	structure as shown in the figure below:
+
+	\vspace{1em}
+	\dirtree{%
+		.1 drm/.
+		.2 src/.
+		.2 src\_tests/.
+		.2 py\_src/.
+		.2 doc/.
+		.2 data/.
+		.3 austen\_daily/.
+		.3 austen\_hourly/.
+		.3 chilliwack\_hourly/.
+		.2 README.md.
+		.2 LICENSE.md.
+	}	
+	\vspace{1em}
+
+	Open a terminal window and navigate into the \folder{src} directory. 
+	Make sure that you have \cmd{g++} and \cmd{Make} installed on your system.
+
+	Run \cmd{make} on the command line. You should now se all the files beeing compiled and linked. 
+	Look also for the files (\file{drm.exe} and \file{libdrm.so}). We need them later when we run the DRM model from the commandline or from within Python.
+
+
+	\section{Running DRM on the commandline}
+	After you have downloaded and compiled the DRM model you are now ready to use it. The DRM
+	model has no graphical user interface. It is run in a terminal/command window. We will now try
+	to run the DRM model for a catchment called Austenaa. It is located in southern Norway.  
+	A location map of the Austenaa catchment is shown in Figure~\ref{fig:austenaa_catchment}. 
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.9\textwidth]{./figures/austenaa_catchment.pdf}
+		\caption{The Austenaa catchment used in the DRM example.}
+		\label{fig:austenaa_catchment}
+	\end{figure}
+	
+	Navigate to the folder: \folder{./austen\_daily/}. Look for the file \file{run\_drm.bash}. If you open it in your favorite text editor it will look like this:
+	
+	\begin{verbatim}
+		#!/usr/bin/bash
+		
+		CONFIG="drm_config.txt"
+		DRM=../../src/drm.exe
+		
+		$DRM $CONFIG
+	\end{verbatim}
+	
+	The script runs the DRM model, sending in the drm\_config.txt file as input on the commandline. When you run the script you will see something like this: 
+	
+	\begin{verbatim}
+	##########################################################
+	# The Distributed Regression Model (DRM) 
+	# VERSION:           0.4
+	# VERSION_DATE:      20261108
+	##########################################################
+	Reading the file drm_config.txt
+	Reading ./prcp_data.txt with 20 prcp stations 
+	Reading ./airt_data.txt with 20 airt stations 
+	Done reading metdata
+	Starting SIMULATION mode. 
+	Read start state from ./startstate.txt
+	Saved end state to ./output/endstate.txt
+	Calculating objective functions... 
+	Pearson correl    = 0.8858
+	nse               = 0.7820
+	kge               = 0.8582
+	mae               = 3.6641
+	Pearson correlQ50 = 0.8272
+	nse_Q50           = 0.6701
+	kge_Q50           = 0.7962
+	mae_Q50           = 5.5664
+	Pearson correlQ20 = 0.7623
+	nse_Q20           = 0.4784
+	kge_Q20           = 0.7273
+	mae_Q20           = 7.8394
+	PER_NSE           = 0.9238
+	RHR               = 0.4090
+	DTW               = 1.9966
+	DTWZ              = 0.1669
+	DTW01             = 0.0158
+	Writing output... 
+	Program runtime (s): 1.273
+	Program runtime (min): 0.0212167
+	Program runtime (hours): 0.000353611
+	\end{verbatim}
+	
+	Congratulations, you have now executed your first successful run of the DRM model.
+	
+	The DRM model needs multiple input files to run. A list of them, and a short description
+	of the input files are shown in table \ref{tab:drm-daily-input-files}. \\
+	
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Input files for a standard daily DRM simulation.}
+		\label{tab:drm-daily-input-files}
+		\small
+		\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.32\textwidth}X}
+			\hline
+			\textbf{File or configuration keyword} & \textbf{Description} \\
+			\hline
+			
+			\texttt{drm\_config.txt}
+			& \textbf{Required.} Main configuration file, supplied on the command
+			line. Specifies the simulation period, daily timestep, mode, input
+			files, directories, and other settings. \\
+			\\
+			
+			\texttt{PARAMFILE}\newline
+			\texttt{param.txt}
+			& \textbf{Required.} Model parameters, including catchment area,
+			snow, soil, runoff and routing parameters, and station weights. \\
+			
+			\\
+			
+			\texttt{GRIDCELLFILE}\newline
+			\texttt{cellfile.txt}
+			& \textbf{Required.} Catchment grid-cell properties, including
+			coordinates, elevation, area and land-cover fractions. \\
+			
+			\\
+
+			\texttt{PRCPDATAFILE}\newline
+			\texttt{prcp\_data.txt}
+			& \textbf{Required.} Daily precipitation time series, with dates
+			and one data column per station. \\
+			
+			\\
+			
+			\texttt{PRCPSTATIONFILE}\newline
+			\texttt{prcp\_stats.txt}
+			& \textbf{Required.} Precipitation station names, coordinates and
+			elevations. \\
+			
+			\\
+			
+			\texttt{AIRTDATAFILE}\newline
+			\texttt{airt\_data.txt}
+			
+			& \textbf{Required.} Daily air-temperature time series, with dates
+			and one data column per station. \\
+			
+			\texttt{AIRTSTATIONFILE}\newline
+			\texttt{airt\_stats.txt}
+			& \textbf{Required.} Air-temperature station names, coordinates
+			and elevations. \\
+
+			\\
+						
+			\texttt{OBS\_RUNOFF\_FILENAME}\newline
+			\texttt{obs\_runoff.txt}
+			& \textbf{Optional, but used by the current implementation.} Observed runoff
+			time series used for comparison with simulated runoff and calculation
+			of performance measures. \\
+
+			\\
+			
+			\texttt{STARTSTATEFILE}\newline
+			\texttt{startstate.txt}
+			& \textbf{Optional.} Previously saved grid-cell and routing states
+			used to restart a simulation. If omitted, DRM uses its default
+			initial states. \\
+			
+			\hline
+		\end{tabularx}
+	\end{table}
+	
+	Climate filenames are prefixed by \texttt{CLIMATEDATA\_DIRECTORY};
+	the parameter, grid-cell, runoff and start-state filenames are
+	prefixed by \texttt{CATCHMENT\_DIRECTORY}. 
+	
+	
+	
+	% Requires \usepackage{tabularx} and \usepackage{array}.
+	
+	\begin{table}[htbp]
+		\centering
+		\caption{Output files from a standard daily DRM simulation.}
+		\label{tab:drm-daily-output-files}
+		\small
+		\begin{tabularx}{\textwidth}{
+				>{\raggedright\arraybackslash}p{0.33\textwidth} X}
+			\hline
+			\textbf{Output file} & \textbf{Description} \\
+			\hline
+			
+			\texttt{output\_drm.txt}
+			& Main simulation output, containing daily catchment time series
+			such as precipitation, air temperature, snow, evapotranspiration,
+			soil moisture and runoff. The filename is set by
+			\texttt{OUTPUTFILENAME}. \\
+			
+			\texttt{endstate.txt}\textsuperscript{a}
+			& Model states after the last forcing timestep, including grid-cell
+			water and snow states and routing storage. The filename is set by
+			\texttt{ENDSTATEFILE}; it can be used to restart a later simulation. \\
+			
+			\texttt{calibration\_results.txt}\textsuperscript{b}
+			& Performance measures comparing simulated and observed runoff for
+			the configured calibration period, including NSE, KGE and MAE. \\
+			
+			\texttt{validation\_results.txt}\textsuperscript{b}
+			& Performance measures for the configured validation period. \\
+			
+			\texttt{prcp\_statlist.txt}\textsuperscript{b}
+			& Names, coordinates and elevations of the selected precipitation
+			stations. \\
+			
+			\texttt{airt\_statlist.txt}\textsuperscript{b}
+			& Names, coordinates and elevations of the selected air-temperature
+			stations. \\
+			
+			\texttt{rawdata\_prcp.txt}\textsuperscript{b}
+			& Input precipitation time series for the selected stations, before
+			grid-cell interpolation and corrections. \\
+			
+			\texttt{rawdata\_airt.txt}\textsuperscript{b}
+			& Input air-temperature time series for the selected stations, before
+			grid-cell interpolation and corrections. \\
+			
+			\hline
+		\end{tabularx}
+		
+		\medskip
+		\begin{minipage}{\textwidth}
+			\footnotesize
+			\textsuperscript{a} Written only when \texttt{ENDSTATEFILE} is set.
+			\textsuperscript{b} Written when
+			\texttt{CALC\_OBJECTIVE\_FUNCTIONS} is set to \texttt{1}.
+			The calibration and validation results describe the configured
+			evaluation periods; their creation does not imply that a calibration
+			was performed.
+		\end{minipage}
+	\end{table}
+
+	Now lets take a look on the output files. Files are written under \texttt{OUTPUTDIR}. 
+	Existing output files with the same names are overwritten; files from previous runs may
+	remain when their corresponding output option is disabled. \\ 
+	
+	
+	The DRM generates multiple output files. One of them is usually called \texttt{output\_drm.txt}. 
+	If you want to se the top (head) of this file, then run the following command: 
+	\cmd{head output\_drm.txt}. \\
+	
+	
+	
+	
+	
+	\begin{Verbatim}[fontsize=\small]
+Date prcp_mm airt_C rainfall_mm snowfall_mm swe_mm coldcont snowmelt_mm...
+20030901 0.402 7.399 0.402 0.000 0.000 0.000000 1.057...
+20030902 0.343 8.747 0.343 0.000 0.000 0.000000 0.000...
+20030903 0.079 10.253 0.079 0.000 0.000 0.000000 0.000...
+	\end{Verbatim}
+	
+
+	You can also plot the timeseries using a script called plot\_drm\_output.py 
+	It is located in the folder \folder{/drm/plots/}. You can run the plotting 
+	script by using the command: \\
+	\cmd{plot\_drm\_output.py ../data/austen\_daily/output/output\_drm.txt} \\
+	\cmd{../data/austen\_daily/obs\_runoff.txt}
+	
+	A plot of the timeseries are shown in \ref{fig:drm_ts}.
+	
+	
+	\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\textwidth]{figures/timeseries.png}
+	\caption{Timeseries plot of selected output variables}
+	\label{fig:drm_ts}
+	\end{figure}
+	
+
+	
+	
+	
+	
+	\chapter{Model Overview and Structure}	
+	\section{Spatial Representation}
+
+	The Distributed Regression Model (DRM) is a hydrological model
+	designed to simulate the transformation of precipitation into
+	runoff. It represents a catchment as a collection of grid cells,
+	allowing differences in elevation, location and land cover to be
+	accounted for across the landscape
+	(Figure~\ref{fig:drm-grid}).
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.8\textwidth]{figures/drm_grid.png}
+		\caption{Illustration of terrain discretization in DRM}
+		\label{fig:drm-grid}
+	\end{figure}
+
+	Meteorological data, primarily precipitation and air temperature,
+	are interpolated from selected stations to the grid cells.
+	Adjustments for elevation differences between stations and cells
+	are included. At each timestep, DRM calculates processes such as
+	rain--snow partitioning, snow accumulation and melt,
+	evapotranspiration, soil-water storage and runoff generation.
+
+	Runoff from the grid cells is combined to produce a catchment
+	runoff time series. An optional routing reservoir can represent
+	additional storage and delay before water reaches the catchment
+	outlet. Model parameters control the behavior of the hydrological
+	processes and can be calibrated against observed runoff.
+
+	DRM can be used to explore how catchment characteristics and
+	meteorological conditions influence hydrological response.
+	The following chapters describe the required data, configuration,
+	simulation procedure and interpretation of model results.
+		
+	
+	
+	\section{Grid Land Cover Types}
+	\label{sec:grid-land-cover}
+
+	Each active grid cell represents a part of the catchment
+	(Figure~\ref{fig:active-cell}). A cell may contain several land
+	cover types, which are represented by fractions of the cell area
+	rather than by separate spatial polygons within the cell.
+
+	\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.75\textwidth]{figures/gridcell.png}
+	\caption{Illustration of an active grid cell within the
+		catchment grid.}
+	\label{fig:active-cell}
+	\end{figure}
+
+
+	In the current version of DRM, the cell area is divided into three
+	modelled fractions: land, lake and reservoir
+	(Figure~\ref{fig:land-cover}). The land fraction includes both open
+	and forested areas. Snow accumulation and melt, soil moisture,
+	evapotranspiration and runoff generation are calculated for this
+	land fraction.
+
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.75\textwidth]{figures/lct.png}
+		\caption{Conceptual representation of land cover fractions within a grid cell.}
+		\label{fig:land-cover}
+	\end{figure}
+
+	The lake and reservoir fractions receive precipitation separately
+	from the land fraction. In the current implementation, lake
+	precipitation enters the lower-zone calculation, while precipitation
+	on the reservoir fraction passes directly to runoff. The reservoir
+	fraction does not currently represent reservoir operation or a
+	separate reservoir storage model.
+
+	The fractions influence each cell's contribution to catchment
+	runoff. The lake and reservoir fractions are supplied in the
+	grid-cell file, and the land fraction is calculated as the
+	remaining area. DRM applies a small minimum to each fraction and
+	normalizes the three fractions to sum to one.
+
+	Although a forest fraction is read from the grid-cell file, open
+	and forested land currently use the same land-process calculation.
+	They are therefore not simulated as separate hydrological units.
+
+
+
+	\section{Interpolation of Meteorological Data}
+	\label{sec:met-interp}
+
+	DRM uses precipitation and air temperature as the main
+	meteorological inputs. These data may come from measurement
+	stations or gridded datasets represented as stations. For a daily
+	simulation, each station provides one value per day.
+
+	DRM selects precipitation and air-temperature stations according
+	to their distance from the catchment centre. The number of selected
+	stations is specified separately for each variable. The selected
+	station values are used to estimate precipitation and air
+	temperature for every grid cell.
+
+	The estimates account for elevation differences between the
+	stations and the grid cells. Depending on the configuration, DRM
+	uses station weights alone or combines station weights with
+	inverse-distance weighting. Consequently, cells at different
+	locations and elevations may receive different meteorological
+	forcing.
+
+
+	\section{Hydrological processes}
+	
+		WORK IN PROGRESS
+		\subsection{Snow} 
+		\subsection{Soil moisture} 
+		\subsection{Evapotranspiration} 
+		\subsection{Catchment Runoff and Routing}
+
+	\section{Parameters and calibration}
+	 	WORK IN PROGRESS
+	
+	
+	\section{Differential modeling - adjoint functionality}
+		WORK IN PROGRESS
+
+	\newpage 
+	
+	
+	\chapter{Tutorial and feature guide}
+
+	\section{Running DRM from Python}
+	\label{sec:python}
+
+	\subsection{What is cppyy?}
+
+	\texttt{cppyy} is an automatic Python-C++ bindings library that allows Python code
+	to call C++ classes, functions, and variables directly at runtime, without writing
+	any wrapper code. Under the hood, \texttt{cppyy} runs a small C++ interpreter that
+	reads your header files and figures out what classes, functions, and variables exist
+	in your C++ code. It then automatically makes those available as Python objects --- 
+	so you can call a C++ function from Python just as if it were a regular Python function, 
+	without ever writing any glue code yourself.
+
+
+	The key advantage of \texttt{cppyy} is that no binding code needs to be written or compiled.
+	You load a shared library and include the corresponding header file, and all
+	classes and functions declared in that header become immediately available as
+	Python objects. \\
+
+	\noindent Install \texttt{cppyy} with:
+	\begin{verbatim}
+		pip install cppyy
+	\end{verbatim}
+
+	\noindent This is where the DRM shared library file (\file{drm.so}) comes in handy. 
+	It is part of the DRM source code and is made ready during compilation of the code. 
+
+
+	% ---------------------------------------------------------------
+	\subsection{Loading DRM into Python}
+
+	The two lines below are all that is needed to make the entire HERSS C++ API
+	available in Python:
+
+	\begin{verbatim}
+		import cppyy
+		cppyy.load_library("../src/libdrm.so")
+		cppyy.include("../src/drm.h")
+	\end{verbatim}
+
+	After these calls, all classes declared in \texttt{drm.h} --- including
+	\texttt{GlobalConfig}, \texttt{MetData}, \texttt{Catchment}, and
+	others --- are accessible through the \texttt{cppyy.gbl} namespace. Let's try it out. 
+	
+	Go to the folder \folder{./drm/data/py\_austen\_daily/}. In that folder you will find a file called \file{drm.py}. Open the file. Take a look at the code. It shows you how to run DRM from within Python. Note that you have to make a Python environment and 
+	install \textit{cppyy, os, sys, numpy, matplotlib}. It should work with most versions. 
+	
+	Now run the script using the command \cmd{drm.py}. You should see something like the text below:
+		
+	
+	\begin{Verbatim}[]
+	./drm.py 
+	Current working directory: /drm/data/py_austen_daily
+	Reading the file ./drm_config.txt
+	Reading ./prcp_data.txt with 20 prcp stations 
+	Reading ./airt_data.txt with 20 airt stations 
+	Done reading metdata
+	Read start state from ./startstate.txt
+	Saved end state to ./output/endstate.txt
+	THE-END  drm.py
+	\end{Verbatim}
+	
+	Now go to line 110. Uncomment the line: \#plot\_runoff(onecatch, gconfig)
+	
+	
+	Run the script again: \cmd{drm.py}. 
+	Now you should see a plot like the one shown in Figure~\ref{fig:cppyy}).
+	
+	\begin{figure}[htbp]
+		\centering
+		\includegraphics[width=0.9\textwidth]{figures/plot_cppyy.png}
+		\caption{Timeseries plot of observed and simulated ruoff from DRM. Running DRM from inside a Python script.}
+		\label{fig:cppyy}
+	\end{figure}
+		
+
+	%-----------------------------------------------------------------------------------------
+	\section{Calibrating DRM}
+		Setup a calibration for the Austena daily dataset 
+			
+	
+	\section{Differential DRM}
+		Make an example using adjoint methods.
+	
+	
+	\newpage 
+
+
+	\chapter{Datasets}
+	
+		\section{Austena}
+
+		The Austenaa example includes catchment data, meteorological forcing,
+		observed runoff, model parameters, and configuration files for a catchment located in southern Norway. A location map of the Austenaa catchment is shown in Figure~\ref{fig:austenaa_catchment}. The observed runoff data used in the example are available from \url{www.nve.no}. Precipitation and airtemperature data are ERA5 (\url{www.ecmwf.int}).
+
+		WORK IN PROGRESS.
+
+
+	\newpage 
+
+
+	\chapter{Known Issues and future work}
+	Running out of time.... WORK IN PROGRESS
+
+
+
+% \bibliographystyle{plain}   % or ieeetr, apa, abbrv, unsrt
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
+

@@ -1,0 +1,3 @@
+IDNR	utm32_x	utm32_y
+station1	436980	6539220
+station2	433980	6541208
